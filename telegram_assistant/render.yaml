@@ -1,0 +1,40 @@
+# render.yaml
+# Optional: connect this repo in Render and it auto-configures everything.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: worker                    # Background worker — NOT a web service
+    name: telegram-daily-assistant
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    plan: free                      # Free tier is enough for one personal bot
+
+    # Persistent disk — keeps your SQLite database alive across deploys/restarts
+    # Free plan: 1 GB is more than enough (SQLite stays under 10 MB for years)
+    disk:
+      name: assistant-data
+      mountPath: /data
+      sizeGB: 1
+
+    # Environment variables — set these in the Render dashboard instead of here
+    # (Never commit secrets to render.yaml)
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false                 # Render will prompt you to fill this in
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        value: urn:ietf:wg:oauth:2.0:oob
+      - key: ORS_API_KEY
+        sync: false
+      - key: USER_TIMEZONE
+        value: Africa/Lagos         # Change to your timezone
+      - key: MORNING_SUMMARY_TIME
+        value: "07:00"
+      - key: EVENING_RECAP_TIME
+        value: "21:00"
+      - key: DB_PATH
+        value: /data/assistant.db   # Points to the persistent disk
